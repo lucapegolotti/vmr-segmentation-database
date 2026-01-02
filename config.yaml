@@ -1,0 +1,48 @@
+# VMR Segmentation Database Generation Configuration
+
+# IMPORTANT: VMR uses centimeters as the coordinate unit, not millimeters!
+# All physical size parameters below are in centimeters.
+
+# Image generation settings (matching SimVascular ML: 160px, 0.029 cm/px spacing)
+image_size_cm: 4.64          # Physical size of extracted planes (in cm! 160 * 0.029 = 4.64 cm)
+image_size_px: 160           # Output image resolution in pixels
+sampling_distance: 0.1       # Distance between slices in cm (0.1 cm = 1 mm)
+rotation_angles: [0.0, 45.0, 90.0, 135.0]       # Rotation angles for augmentation (degrees)
+                             # Example for augmentation: [0, 45, 90, 135]
+
+# CT HU windowing (optimized for contrast-enhanced blood vessels)
+ct_window_center: 300.0      # Center of window (HU)
+ct_window_width: 600.0       # Width of window (HU)
+                             # This gives range [0, 600] HU
+
+# MRI normalization (percentile-based)
+mri_percentile_low: 1.0      # Lower percentile
+mri_percentile_high: 99.0    # Upper percentile
+
+# Processing options
+process_all_vessels: true    # Process all vessels/branches
+skip_boundary_slices: true   # Skip slices outside image volume
+
+# Model filtering
+species: null                # Filter: Human, Animal, or null for all
+anatomy: null                # Filter: Aorta, Coronary, etc., or null for all
+modalities:                  # Image modalities to include
+  - CT
+  - MR
+max_models: null             # Max models to process (null = all)
+
+# Mask generation
+mask_source: surface         # "surface" (from VTP mesh) or "contour" (from .ctgr files)
+
+# Output settings
+output_dir: ./output         # Base output directory
+generate_overlay: false      # Generate overlay images (mask on image)
+overlay_color: [255, 0, 0]   # RGB color for overlay (red)
+overlay_opacity: 0.8         # Opacity of overlay (0.0 - 1.0)
+min_mask_fill_ratio: 0.01    # Skip slices where mask fills less than 1% of image
+max_aspect_ratio: 2.0        # Skip elongated shapes (major/minor axis ratio)
+min_convexity: 0.9           # Skip irregular shapes (area/convex_hull_area, 1.0 = convex)
+
+# System paths
+pyvmr_path: /Users/luca/repositories/pyvmr
+temp_dir: ./temp
